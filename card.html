@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>我们写了一棵圣诞树</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f5ead3;background:radial-gradient(ellipse at 50% 52%,#37432c 0,#11362c 37%,#061f1c 72%,#031412);font:15px "Songti SC",SimSun,serif;height:100vh;height:100dvh;display:flex;flex-direction:column;text-align:center;overflow:hidden;--gold:#e6c58a}
+body:after{content:"";position:fixed;inset:10px;pointer-events:none;border:1px solid #dfba732f;outline:1px solid #dfba7315;outline-offset:4px}
+#snow{position:absolute;inset:0;pointer-events:none}header,footer,main{position:relative}header{padding-top:5vh}small,#count,#tip{color:var(--gold);letter-spacing:2px;font-size:12px}
+small{letter-spacing:4px}small:before,small:after{content:"✧";margin:0 15px}h1{font-weight:400;font-size:clamp(23px,min(6.7vw,5vh),52px);letter-spacing:.12em;margin:1.2vh 0 .7vh}i{font:italic clamp(14px,2vh,21px) Georgia;color:#e3d6b7}
+main{flex:1;min-height:0;touch-action:none;cursor:grab}#scene{display:block;width:100%;height:100%}footer{padding:0 0 max(4vh,env(safe-area-inset-bottom));min-height:115px}
+button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;padding:12px;letter-spacing:1px}button:hover{color:#ffda86}button:disabled{opacity:.55}
+.primary{background:linear-gradient(#98474b,#792f39);border:1px solid #d3ae72;outline:1px solid #e9ce962e;outline-offset:-5px;padding:14px 25px;border-radius:4px;box-shadow:0 6px 25px #0003}
+#count{margin-bottom:14px}#invite{margin-left:12px;border-bottom:1px solid #d8b87870}#menu,#badge{position:absolute;top:14px;right:15px;color:var(--gold);font-size:13px}#badge{left:20px;right:auto;top:25px}
+#tip,#names{position:absolute;bottom:2%;left:0;width:100%;pointer-events:none}#names{display:flex;justify-content:center;gap:10vw;letter-spacing:2px}
+#toast{position:fixed;bottom:20%;left:50%;transform:translateX(-50%);background:#071e19ee;color:var(--gold);padding:12px;width:max-content;max-width:92%;z-index:4}
+dialog{background:#0e3028;color:inherit;padding:24px;border:1px solid #b99b65;width:min(94vw,650px);max-height:92%;overscroll-behavior:contain}dialog::backdrop{background:#020f0ddc}h2{font-weight:400;color:var(--gold);margin:8px 0 18px}#close{position:absolute;right:4px;top:2px;font-size:23px}input{border:0;border-bottom:1px solid #cfba8566;background:#ffffff06;padding:5px;font-size:16px;min-width:0;border-radius:0}label{display:flex;align-items:center;gap:6px;color:#ceb990;font:12px sans-serif;margin:3px 0}label input{width:100%;color:ivory}label span{min-width:32px}
+#grid{display:grid;grid-template-columns:55% 45%;align-items:center}#preview{white-space:pre;text-align:left;padding-left:12%;font:clamp(11px,3vw,22px)/1.55 SimSun,serif}#colors button{border-radius:50%;margin:10px 7px;padding:10px}#colors .on{outline:1px solid ivory;outline-offset:3px}#panel button{display:block;margin:auto}p{line-height:1.8}#err{color:#ffb8ab}
+@media(max-width:540px){header{padding-top:54px}dialog{padding:16px 10px}#grid{grid-template-columns:57% 43%}#preview{padding-left:5%}#names{font-size:13px}#menu{top:8px}#badge{top:20px}}
+@media(max-height:580px){header{padding-top:12px}header i,small{display:none}footer{min-height:70px;padding-bottom:10px}#count{margin-bottom:4px}}
+
+body{background:#020f18;font-family:KaiTi,STKaiti,"Kaiti SC",serif}
+body:after,#page,#write,#invite{display:none}
+header{padding:1dvh 0 0;height:10.2dvh}
+#title{width:min(42dvh,65vw);height:111%;object-fit:contain}
+footer{min-height:44px;height:11.4dvh;padding:0 0 env(safe-area-inset-bottom)}
+#read:not([hidden]),#names{display:flex;align-items:center;justify-content:center;gap:min(2.2vw,3dvh)}
+#read{font-size:clamp(17px,3dvh,42px);padding-top:1.4dvh}
+#names{position:static;width:auto;font-size:inherit;color:#eab867;pointer-events:auto}
+#names button:after{content:'⌄';margin-left:.5em;font:normal .74em Georgia;color:#ecc787}#names button.pinned:after{content:'◆'}#names button{max-width:28vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:bold;padding:6px;color:#ffebc8}
+#names button:last-child:not(:first-child){color:#d2eac1}
+button{min-height:44px;min-width:44px}
+#prev,#next{font:1.24em Georgia;padding:0 6px}
+#back,#photo,#menu{position:fixed;right:10px;top:10px;font-size:14px;opacity:.8;z-index:2}
+#photo{right:auto;left:10px}
+body:has(#read:not([hidden])) #menu,body:has(#read:not([hidden])) #badge{display:none}
+#badge{font-size:11px;opacity:.65;top:24px}
+#count{line-height:44px;opacity:.7}
+#empty{display:block;margin:auto;position:fixed;top:56%;left:50%;transform:translateX(-50%);color:#ffeac6;border-bottom:1px solid #ba9554}
+#empty[hidden]{display:none}
+#tip{bottom:0}
+dialog{background:#08232d}
+#panel details{text-align:left;border-bottom:1px solid #ffebc824}
+#panel summary{cursor:pointer;padding:14px;color:#ffeac6}
+#panel details button{font-size:14px;line-height:1.6;text-align:left;width:100%;padding:10px 20px}
+#panel input{width:100%;padding:10px;margin-bottom:12px}
+#colors button{min-height:28px;min-width:28px}
+@media(max-aspect-ratio:3/4){header{height:22dvh;padding-top:14dvh}footer{height:19dvh}#names{gap:1vw}#read{font-size:19px;gap:1vw}}
+#tryTree{display:flex;justify-content:center;align-items:center;gap:12px;color:#ffebc8;font-size:clamp(16px,2.4vh,22px)}
+#tryTree button+button{color:#d2eac1}
+#tryTree~#count{display:block;line-height:19px;letter-spacing:1px}
+#fillSample{color:#e6c58a}
+body:has(#tryTree):not(:has(#home[hidden])) footer{min-height:76px}
+@media(max-width:440px){#nick{max-width:57vw}#tryTree{gap:0}}
+</style>
+<header><img id="title" alt="Merry Christmas"></header>
+<main><canvas id="scene"></canvas><div id="tip"></div></main>
+<footer><div id="home"><button id="empty" hidden>写下第一片</button><button id="write">写下我的半棵树</button><button id="invite">邀请朋友</button><span id="count"></span></div>
+<div id="read" hidden><button id="prev" aria-label="上一片">‹</button><span id="names"></span><button id="next" aria-label="下一片">›</button><button id="photo">保存合照</button><span id="page"></span><button id="back" aria-label="返回整棵树">↩</button></div></footer>
+<span id="badge"></span><button id="menu">更多</button><div id="toast" hidden></div>
+<dialog id="box"><button id="close">×</button><section id="panel"></section>
+<section id="form" hidden><h2>写下半棵树</h2><input id="nick" placeholder="你的昵称" maxlength="16"><div id="grid"><div id="rows"></div><div id="preview"></div></div><div id="colors"></div><div id="err"></div><button id="save" class="primary">把它挂上圣诞树</button></section></dialog>
+<script id="snapshot" type="application/json">null</script><script id="bundle">/*bundle*/</script></html>

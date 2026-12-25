@@ -1,0 +1,42 @@
+require('node:fs').mkdirSync('.tools',{recursive:true})
+const {chromium}=require('playwright'),fs=require('fs'),assert=require('assert')
+process.env.DEMO_FILE='.tools/qa'+Date.now()+'.json';require('./server.cjs')
+;(async()=>{
+ const browser=await chromium.launch({channel:'msedge'})
+ const p=await browser.newPage({viewport:{width:1280,height:720}})
+ p.setDefaultTimeout(6500)
+ p.on('pageerror',e=>console.log('ERROR',e.message))
+ const url='http://127.0.0.1:3015/?n=',snap=name=>p.screenshot({path:name+'.png'}),wait=t=>p.waitForTimeout(t)
+ async function go(n){
+  await p.goto(url+n)
+  await p.waitForFunction(()=>window.treeState?.().ready)
+  await wait(130)
+ }
+ const state=()=>p.evaluate(()=>treeState())
+ for(const n of [0,1,2,3,6,50,4]){
+  await go(n)
+  const s=await state();assert.equal(s.angles.length,n)
+  s.angles.forEach((a,i)=>assert(Math.abs(a-s.yaw+2*Math.PI*i/n)<.001))
+  console.log(n,'ok')
+  if(n===2||n===1){
+   await p.click('#menu');await p.getByText('从第一片读起').click();await wait(700)
+   await snap(n===2?'Reading':'Single')
+  }
+ }
+ await p.evaluate(()=>viewTree(143*Math.PI/180,Math.PI/6));await wait(70)
+ await snap('Orbit30')
+ const orig=await state();await p.mouse.click(577,320);await wait(750);console.log('clicked',await state())
+ if(!await p.isVisible('#read'))throw Error('click missed')
+ await p.locator('#names button').last().click();await p.fill('input[type=search]','木木')
+ await p.locator('details button').first().click()
+ console.log(await p.textContent('#names'))
+ await p.locator('#names button').first().click();await p.getByText('固定这一侧').click()
+ await p.click('#next');console.log('pinned',await p.textContent('#names'))
+ await wait(650)
+ let dl=p.waitForEvent('download');await p.click('#photo');await (await dl).saveAs('photo.png')
+ await p.keyboard.press('Escape');await wait(580)
+ const restored=await state();assert(Math.abs(restored.pitch-orig.pitch)<.001&&Math.abs(restored.yaw-orig.yaw)<.05)
+ await p.setViewportSize({width:390,height:844});await wait(350);await snap('MobileOrbit')
+ await p.click('#menu');await p.getByText('从第一片读起').click();await wait(700);await snap('MobileRead')
+ await browser.close()
+})().then(()=>process.exit(),e=>{console.error(e);process.exit(1)})

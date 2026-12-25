@@ -1,0 +1,18 @@
+{
+  "name": "christmas-letters",
+  "private": true,
+  "scripts": {
+    "start": "node build.cjs && node server.cjs",
+    "build": "node build.cjs --portable",
+    "build:cloud": "node build.cjs --cloud",
+    "test": "node dbcheck.cjs && node build.cjs && node check.cjs"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "playwright": "1.66.1",
+    "@aliyun-meoo/cli": "0.5.9"
+  }
+}
